@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Keep the Python 3.9 compatibility check on Ubuntu 22.04, where setup-python can install 3.9.25. Continue to test Python 3.12 and 3.13 on ubuntu-latest.
+
 ## 0.1.0 — initial release candidate
 
 - Reject affected component entries with nonempty version scopes the receipt schema cannot represent. Omitted and empty scopes remain supported; malformed ones are diagnosed.
