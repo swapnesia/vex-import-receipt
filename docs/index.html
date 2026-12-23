@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Follow beta@1 through two versions of a synthetic after snapshot. Its analysis state stays the same. Predict the result when the suppression flag is known, then when it is missing."><title>VEX Import Receipt | Did suppression change, or is the evidence missing?</title><style>
+:root{color-scheme:dark;--ink:#f1edf7;--dim:#b9b6c8;--line:#444158;--accent:#d9c2ff}
+*{box-sizing:border-box}body{margin:0;background:#15151b;color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:50rem;margin:auto;padding:clamp(20px,5vw,66px) clamp(16px,4vw,36px)}header{border-bottom:1px solid var(--line);padding-bottom:1rem}
+.kicker,dt,.micro{font:600 .77rem/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.07;letter-spacing:-.045em;max-width:23ch;margin:.75rem 0}
+.intro{color:var(--dim);max-width:62ch}h2{font-size:1.14rem;margin:1.8rem 0 .3rem}h3{font-size:1rem}
+article{border:1px solid var(--line);border-left:4px solid #9f83c7;border-radius:5px;margin:1rem 0;padding:1rem 1.2rem;background:#1c1c26}
+article h2{margin:.2rem 0}summary{color:var(--accent);cursor:pointer;font-weight:600;padding:.4rem 0}
+summary:focus-visible,pre:focus-visible{outline:2px solid #96e6d2;outline-offset:3px}pre{background:#101015;color:#def2df;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;font: .88rem/1.55 ui-monospace,monospace}
+aside{margin:1.5rem 0;color:var(--dim)}footer{border-top:1px solid var(--line);padding-top:1rem;color:var(--dim);font-size:.87rem}
+</style></head>
+<body><main><header><div class="kicker">VEX Import Receipt / Dependency-Track audit</div><h1>Did suppression change, or is the evidence missing?</h1>
+<p class="intro">Follow beta@1 through two versions of a synthetic after snapshot. Its analysis state stays the same. Predict the result when the suppression flag is known, then when it is missing.</p></header><aside>From the repository root, use Python 3.9+. No install, account or live service needed. On Windows use <code>py -3</code> if needed; on Unix <code>python3</code> also works.</aside>
+<article><div class="micro">Case 01</div><h2>Flag recorded</h2><p>The after capture records suppressed: true.</p><pre><code>python -m vex_receipt compare examples/before.json examples/after.json --require-known</code></pre><details><summary>Reveal the result</summary><p>For beta, the state did not change. The observed suppression flag did. Requiring known evidence succeeds; it is not a gate against changes.</p><pre><samp>VEX import receipt | demo-project | review-017
+changed: 2 | unchanged: 0 | added: 0 | removed: 0 | unknown: 0
+
+[changed] alpha@1 / DEMO / TEST-01
+  presence:   observed -&gt; observed
+  state:      in_triage -&gt; not_affected (changed)
+  suppressed: false -&gt; true (changed)
+
+[changed] beta@1 / DEMO / TEST-02
+  presence:   observed -&gt; observed
+  state:      not_affected -&gt; not_affected (unchanged)
+  suppressed: false -&gt; true (changed)</samp></pre><p>Exit code: <strong>0</strong></p></details></article><article><div class="micro">Case 02</div><h2>Flag unrecorded</h2><p>Only beta’s after flag is null.</p><pre><code>python -m vex_receipt compare examples/before.json examples/after-unrecorded.json --require-known</code></pre><details><summary>Reveal the result</summary><p>Beta&#x27;s suppression is unknown, not unchanged. Alpha still has a confirmed change. Exit 3 is the intended missing-evidence signal from --require-known.</p><pre><samp>VEX import receipt | demo-project | review-017
+changed: 1 | unchanged: 0 | added: 0 | removed: 0 | unknown: 1
+Evidence gaps (rows; may overlap): presence: 0 | state: 0 | suppressed: 1
+
+[changed] alpha@1 / DEMO / TEST-01
+  presence:   observed -&gt; observed
+  state:      in_triage -&gt; not_affected (changed)
+  suppressed: false -&gt; true (changed)
+
+[unknown] beta@1 / DEMO / TEST-02
+  presence:   observed -&gt; observed
+  state:      not_affected -&gt; not_affected (unchanged)
+  suppressed: false -&gt; ? (unknown)</samp></pre><p>Exit code: <strong>3</strong></p></details></article><h2>What this does not prove</h2><p>These are recorded observations, not proof that the import caused a change. A missing suppression value is not false.</p><h2>Try it on your own evidence</h2><p>Keep presence, analysis state and explicit suppression as separate fields in your local exports. Use --require-known when a review requires complete comparison evidence.</p>
+<footer>Synthetic fixtures · Recorded CLI output, not a live service · Works offline</footer></main></body></html>

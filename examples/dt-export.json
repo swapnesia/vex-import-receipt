@@ -1,0 +1,43 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "demo",
+      "bom-ref": "demo-project"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "alpha",
+      "bom-ref": "alpha@1"
+    },
+    {
+      "type": "library",
+      "name": "beta",
+      "bom-ref": "beta@1"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "TEST-01",
+      "source": {
+        "name": "DEMO"
+      },
+      "analysis": {
+        "state": "not_affected"
+      },
+      "affects": [
+        {
+          "ref": "alpha@1"
+        },
+        {
+          "ref": "beta@1"
+        }
+      ]
+    }
+  ]
+}

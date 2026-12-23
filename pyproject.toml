@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vex-import-receipt"
+version = "0.1.0"
+license = {file = "LICENSE"}
+description = "Offline before/after audit receipts for VEX imports: analysis state and suppression, compared separately."
+readme = "README.md"
+requires-python = ">=3.9"
+keywords = ["vex", "cyclonedx", "dependency-track", "devsecops", "audit", "sbom"]
+dependencies = []
+
+[project.scripts]
+vex-receipt = "vex_receipt.__main__:main"
+
+[tool.setuptools]
+packages = ["vex_receipt"]

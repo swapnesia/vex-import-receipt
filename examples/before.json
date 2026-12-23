@@ -1,0 +1,22 @@
+{
+  "schema": "vex-receipt/1",
+  "project": "demo-project",
+  "batch": "review-017",
+  "complete": true,
+  "findings": [
+    {
+      "component": "alpha@1",
+      "source": "DEMO",
+      "id": "TEST-01",
+      "state": "in_triage",
+      "suppressed": false
+    },
+    {
+      "component": "beta@1",
+      "source": "DEMO",
+      "id": "TEST-02",
+      "state": "not_affected",
+      "suppressed": false
+    }
+  ]
+}

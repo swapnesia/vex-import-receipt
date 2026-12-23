@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0 — initial release candidate
+
+- Reject affected component entries with nonempty version scopes the receipt schema cannot represent. Omitted and empty scopes remain supported; malformed ones are diagnosed.
+- Read BOM-marked UTF-16 LE and BE JSON in addition to UTF-8. Parsing still rejects duplicate fields and invalid documents.
+
+- Compare presence, analysis state and observed suppression separately; provide text and machine-readable JSON receipts.
+- Normalize saved Dependency-Track CycloneDX project JSON without inventing suppression or assuming complete coverage.
+- Ship synthetic fixtures and opt-in change/coverage exit codes. No service connection or runtime package dependencies.
+- Expose incomplete evidence separately from change totals, including rows with a known state change but a missing suppression observation.
+- Preserve Unicode identifiers in JSON when output is redirected through a non-UTF-8 console.
+
+See README for the documented adapter scope. Verified locally with synthetic inputs; not certified against a live Dependency-Track deployment.
