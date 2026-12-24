@@ -1,0 +1,6 @@
+{
+  "repository": "swapnesia/vex-import-receipt",
+  "previous_version": "0.1.1",
+  "version": "0.2.0",
+  "notes": "Add separate failure checks for observed analysis state changes and suppression flag changes. The receipt format and existing flags are unchanged."
+}

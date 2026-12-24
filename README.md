@@ -75,6 +75,8 @@ The summary counts **row status**, not missing values. A `changed` row can have 
 
 Presence is membership in the supplied snapshot, **not proof a UI displayed a row**. Suppression is a flag, not proof of resolution. Before/after snapshots alone do not establish the import *caused* a change. A batch label is a comparison label, not proof of isolation. Other processes could have changed the audit state.
 
-**Exit codes:** 0 report generated (even if changes), 1 observed changes with `--fail-on-change`, 2 invalid/unreadable input or CLI usage, 3 incomplete coverage or missing observations with `--require-known`. Code 3 takes priority over 1. Flags do not change the report. Redirection overwrites files in your shell; never use an input path as the output.
+For a targeted CI check, use `--fail-on-state-change` or `--fail-on-suppression-change`. Each one exits 1 only for a change to a known value on both sides of the same finding. For example, a suppression-only change passes the state check, but fails the suppression check. Additions, removals and unknown values do not trigger either targeted check. Select both flags to fail on either kind of change, or use `--fail-on-change` to include additions and removals too.
+
+**Exit codes:** 0 report generated (even if changes), 1 a selected change check found a difference, 2 invalid/unreadable input or CLI usage, 3 incomplete coverage or missing observations with `--require-known`. Code 3 takes priority over 1. Flags do not change the report. Redirection overwrites files in your shell; never use an input path as the output.
 
 Run tests: `python3 -m unittest discover -s tests -v`. See [release notes](CHANGELOG.md) and the [format and handoff guide](docs/observations.md). This is an independent project, not an official Dependency-Track component.

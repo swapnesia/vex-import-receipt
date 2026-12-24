@@ -39,6 +39,8 @@ def main(argv=None):
     c.add_argument("after")
     c.add_argument("--format", choices=["text", "json"], default="text")
     c.add_argument("--fail-on-change", action="store_true", help="exit 1 on observed changes/additions/removals")
+    c.add_argument("--fail-on-state-change", action="store_true", help="exit 1 on an observed analysis state change")
+    c.add_argument("--fail-on-suppression-change", action="store_true", help="exit 1 on an observed suppression flag change")
     c.add_argument("--require-known", action="store_true", help="exit 3 for incomplete coverage or unknown facts on observed rows")
     args = p.parse_args(argv)
     try:
@@ -51,6 +53,10 @@ def main(argv=None):
             return 3
         if args.fail_on_change and any(report["summary"][k] for k in ("changed", "added", "removed")):
             return 1
+        for enabled, field in ((args.fail_on_state_change, "state"),
+                               (args.fail_on_suppression_change, "suppressed")):
+            if enabled and any(row[field]["comparison"] == "changed" for row in report["findings"]):
+                return 1
     except (Invalid, OSError, UnicodeError, json.JSONDecodeError) as e:
         print(f"vex-receipt: {e}", file=sys.stderr)
         return 2

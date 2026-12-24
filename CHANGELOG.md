@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Add separate CI checks for observed analysis state changes and suppression flag changes. Findings added, removed or missing evidence do not count as field transitions. Report output and existing exit-code flags are unchanged.
+
 ## 0.1.1
 
 - Keep the Python 3.9 compatibility check on Ubuntu 22.04, where setup-python can install 3.9.25. Continue to test Python 3.12 and 3.13 on ubuntu-latest.

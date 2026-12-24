@@ -122,6 +122,51 @@ class Receipt(unittest.TestCase):
             self.assertEqual(main(["compare",str(EX/"before.json"),str(p),*flags]),3)
             self.assertEqual(main(["compare",str(EX/"before.json"),str(EX/"after.json"),*flags]),1)
 
+    def test_field_specific_gates_keep_the_report_and_distinguish_unknown(self):
+        state = "--fail-on-state-change"
+        suppression = "--fail-on-suppression-change"
+        all_changes = "--fail-on-change"
+        require = "--require-known"
+        with tempfile.TemporaryDirectory() as d:
+            after = Path(d) / "after.json"
+            base = [sys.executable, "-m", "vex_receipt", "compare",
+                    str(EX / "before.json"), str(after), "--format", "json"]
+
+            def run(*flags):
+                return subprocess.run(base + list(flags), cwd=ROOT, capture_output=True, text=True)
+
+            for case in ("suppression", "state", "presence", "unchanged", "incomplete"):
+                with self.subTest(case=case):
+                    snap = copy.deepcopy(self.a)
+                    if case == "suppression":
+                        snap["findings"][0]["suppressed"] = True
+                        expected = (0, 1, 1, 1, 1)
+                    elif case == "state":
+                        snap["findings"][0]["state"] = "not_affected"
+                        expected = (1, 0, 1, 1, 1)
+                    elif case == "presence":
+                        snap["findings"].pop()
+                        snap["findings"].append(dict(snap["findings"][0], id="NEW"))
+                        expected = (0, 0, 0, 1, 0)
+                    elif case == "unchanged":
+                        expected = (0, 0, 0, 0, 0)
+                    else:
+                        snap["complete"] = False
+                        snap["findings"][0].update(suppressed=None, state="not_affected")
+                        expected = (1, 0, 1, 1, 3)
+                    after.write_text(json.dumps(snap), encoding="utf-8")
+                    plain = run()
+                    self.assertEqual(plain.returncode, 0, plain.stderr)
+                    for flags, exit_code in zip(
+                        ((state,), (suppression,), (state, suppression), (all_changes,),
+                         (state, suppression, require)), expected,
+                    ):
+                        with self.subTest(flags=flags):
+                            actual = run(*flags)
+                            self.assertEqual(actual.returncode, exit_code, actual.stderr)
+                            self.assertEqual(actual.stdout, plain.stdout)
+                            self.assertEqual(actual.stderr, "")
+
     def test_module_real_cli(self):
         cmd=[sys.executable,"-m","vex_receipt","compare",str(EX/"before.json"),str(EX/"after.json"),"--format","json"]
         p=subprocess.run(cmd,cwd=ROOT,capture_output=True,text=True)
