@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Label invalid or unreadable compare inputs as before or after while preserving the underlying error. Pair-level mismatch messages, reports and exit codes are unchanged.
+
 ## 0.2.0
 
 - Add separate CI checks for observed analysis state changes and suppression flag changes. Findings added, removed or missing evidence do not count as field transitions. Report output and existing exit-code flags are unchanged.

@@ -27,6 +27,13 @@ def render(doc):
     return "\n".join(lines)
 
 
+def read_snapshot(path, side):
+    try:
+        return snapshot(load_json(path))
+    except (Invalid, OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise Invalid(f"{side} input: {exc}") from exc
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="vex-receipt", description="Compare local audit observations around a VEX import.")
     p.add_argument("--version", action="version", version=__version__)
@@ -47,7 +54,7 @@ def main(argv=None):
         if args.cmd == "adapt":
             print(json.dumps(adapt(load_json(args.json_file), args.batch), indent=2))
             return 0
-        report = compare(snapshot(load_json(args.before)), snapshot(load_json(args.after)))
+        report = compare(read_snapshot(args.before, "before"), read_snapshot(args.after, "after"))
         print(render(report) if args.format == "text" else json.dumps(report, indent=2))
         if args.require_known and (not all(report["coverage"].values()) or any(report["evidence_gaps"].values())):
             return 3

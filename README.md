@@ -77,6 +77,8 @@ Presence is membership in the supplied snapshot, **not proof a UI displayed a ro
 
 For a targeted CI check, use `--fail-on-state-change` or `--fail-on-suppression-change`. Each one exits 1 only for a change to a known value on both sides of the same finding. For example, a suppression-only change passes the state check, but fails the suppression check. Additions, removals and unknown values do not trigger either targeted check. Select both flags to fail on either kind of change, or use `--fail-on-change` to include additions and removals too.
 
+If `compare` cannot read or validate one snapshot, its error identifies the positional input. For example, `vex-receipt: after input: complete: expected true or false` means to fix the second file. No partial report is written. If both files are valid but use different project or batch labels, the error refers to the pair instead.
+
 **Exit codes:** 0 report generated (even if changes), 1 a selected change check found a difference, 2 invalid/unreadable input or CLI usage, 3 incomplete coverage or missing observations with `--require-known`. Code 3 takes priority over 1. Flags do not change the report. Redirection overwrites files in your shell; never use an input path as the output.
 
 Run tests: `python3 -m unittest discover -s tests -v`. See [release notes](CHANGELOG.md) and the [format and handoff guide](docs/observations.md). This is an independent project, not an official Dependency-Track component.
