@@ -39,6 +39,8 @@ On Windows use `py -3` instead of `python3`. The two fixtures represent one synt
   suppressed: false -> true (changed)
 ```
 
+Text receipts keep the console’s native characters. If a strict output encoding cannot represent a character, the CLI prints a backslash escape for that character rather than dropping the receipt or changing the CI result. Use JSON for machine comparisons.
+
 To produce a review artifact, redirect JSON to a **new** file:
 
 ```console

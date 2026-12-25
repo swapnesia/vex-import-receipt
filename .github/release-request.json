@@ -1,6 +1,6 @@
 {
   "repository": "swapnesia/vex-import-receipt",
-  "previous_version": "0.2.0",
-  "version": "0.2.1",
-  "notes": "When compare cannot read or validate a snapshot, it identifies the before or after input and keeps the original error detail. Successful receipts and exit codes are unchanged."
+  "previous_version": "0.2.1",
+  "version": "0.2.2",
+  "notes": "Text receipts now remain available when a console cannot encode every project or finding character. The CLI escapes only unrepresentable characters and preserves the change-check exit code. UTF-8 and JSON reports are unchanged."
 }

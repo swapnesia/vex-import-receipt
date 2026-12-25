@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Keep text receipts and their change-check exit codes when a strict console or redirected stream cannot encode a project or finding name. Only characters outside the output encoding are escaped; UTF-8 and JSON reports are unchanged.
+
 ## 0.2.1
 
 - Label invalid or unreadable compare inputs as before or after while preserving the underlying error. Pair-level mismatch messages, reports and exit codes are unchanged.

@@ -27,6 +27,15 @@ def render(doc):
     return "\n".join(lines)
 
 
+def print_text_report(report):
+    text = render(report)
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        encoding = sys.stdout.encoding
+        print(text.encode(encoding, errors="backslashreplace").decode(encoding))
+
+
 def read_snapshot(path, side):
     try:
         return snapshot(load_json(path))
@@ -55,7 +64,10 @@ def main(argv=None):
             print(json.dumps(adapt(load_json(args.json_file), args.batch), indent=2))
             return 0
         report = compare(read_snapshot(args.before, "before"), read_snapshot(args.after, "after"))
-        print(render(report) if args.format == "text" else json.dumps(report, indent=2))
+        if args.format == "text":
+            print_text_report(report)
+        else:
+            print(json.dumps(report, indent=2))
         if args.require_known and (not all(report["coverage"].values()) or any(report["evidence_gaps"].values())):
             return 3
         if args.fail_on_change and any(report["summary"][k] for k in ("changed", "added", "removed")):

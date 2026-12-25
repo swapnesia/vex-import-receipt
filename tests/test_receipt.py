@@ -176,6 +176,24 @@ class Receipt(unittest.TestCase):
         self.assertEqual(q.returncode,2)
         self.assertNotIn("Traceback",q.stderr)
 
+    def test_text_receipt_on_strict_legacy_output_keeps_gate_status(self):
+        project = "café-📦"
+        with tempfile.TemporaryDirectory() as d:
+            before, after = (Path(d) / n for n in ("before.json", "after.json"))
+            for path, doc in ((before, self.a), (after, self.b)):
+                doc["project"] = project
+                path.write_text(json.dumps(doc), encoding="utf-8")
+            cmd = [sys.executable, "-m", "vex_receipt", "compare", str(before), str(after),
+                   "--fail-on-change"]
+            for encoding in ("ascii", "cp1252", "utf-8"):
+                with self.subTest(encoding=encoding):
+                    result = subprocess.run(cmd, cwd=ROOT, capture_output=True,
+                                            env=dict(os.environ, PYTHONIOENCODING=encoding + ":strict"))
+                    self.assertEqual((result.returncode, result.stderr), (1, b""))
+                    expected = render(self.pair()) + "\n"
+                    self.assertEqual(result.stdout.decode(encoding).splitlines(),
+                                     expected.encode(encoding, "backslashreplace").decode(encoding).splitlines())
+
     def test_machine_output_preserves_unicode_under_ascii_redirect(self):
         component = "компонент-α"
         self.raw["components"][0]["bom-ref"] = component
